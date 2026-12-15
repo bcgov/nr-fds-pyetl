@@ -48,6 +48,11 @@ on:
         default: true
         type: boolean
 
+    outputs:
+      triggered:
+        description: Was a deployment triggered?
+        value: ${{ jobs.sync.outputs.deploy }}
+
 jobs:
   init:
     name: Deploy Init
