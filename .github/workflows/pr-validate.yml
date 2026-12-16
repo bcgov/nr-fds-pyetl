@@ -8,20 +8,31 @@ concurrency:
   group: ${{ github.workflow }}-edit-${{ github.event.number }}
   cancel-in-progress: true
 
+permissions: {}
+
 jobs:
   validate:
     name: Validate PR
-    uses: bcgov/quickstart-openshift-helpers/.github/workflows/.pr-validate.yml@v1.2.1
-    with:
-      markdown_links: |
-        - This application will be run as a [GitHub Action](https://github.com/${{ github.repository }}/actions)
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: bcgov/actions/pr-validate@4e1b94f9b87caa951ea18ff325024fd144b97c12 # v1.0.0
+        with:
+          markdown: |
+            - This application will be run as a [GitHub Action](https://github.com/${{ github.repository }}/actions)
 
   results:
     name: Validate Results
-    if: always() && (!failure()) && (!cancelled())
+    if: always()
     needs: [validate]
     runs-on: ubuntu-26.04
+    timeout-minutes: 1
+    permissions:
+      actions: read
+      checks: read
     steps:
-      - uses: bcgov/actions/workflow-results@d209bb08aabe15e5e69aca53b24d338a7b2843d5 # v0.12.0
+      - uses: bcgov/actions/workflow-results@4e1b94f9b87caa951ea18ff325024fd144b97c12 # v1.0.0
         with:
           needs: ${{ toJson(needs) }}
